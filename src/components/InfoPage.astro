@@ -1,0 +1,136 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ResumeEntryDetails from './ResumeEntryDetails.astro';
+import TimelineEntry from './TimelineEntry.astro';
+import { profile, zhHome } from '../data/home';
+import { pagePath, type Locale, type PageName } from '../data/locale';
+import { resumeEn } from '../data/resume-en';
+import { resumeZh, type ResumeEntry } from '../data/resume-zh';
+
+type InfoPage = Exclude<PageName, 'projects' | 'studies'>;
+interface Props { locale: Locale; page: InfoPage }
+interface InfoSection {
+  title: string;
+  paragraphs?: string[];
+  entries?: ResumeEntry[];
+  email?: string;
+}
+const { locale, page } = Astro.props;
+const zh = locale === 'zh';
+const pages = {
+  about: {
+    en: ['About', 'About me', 'Finding connections between games, systems, and player experience.', ['Introduction', 'Education', 'Skills']],
+    zh: ['关于', '关于我', '在游戏、系统与体验之间寻找连接。', ['个人简介', '教育背景', '专业技能']],
+  },
+  experience: {
+    en: ['Experience', 'Experience', 'Every project offers a new perspective on design.', []],
+    zh: ['经历', '经历', '每一次实践，都是理解设计的新视角。', []],
+  },
+  cv: {
+    en: ['Curriculum vitae', 'Résumé', 'An overview of my experience, skills, and development.', ['Résumé overview']],
+    zh: ['个人简历', '简历', '一份关于经历、技能与成长的概览。', ['简历概览']],
+  },
+  contact: {
+    en: ['Get in touch', 'Contact', 'Let’s talk about games, design, and opportunities to collaborate.', ['Contact details']],
+    zh: ['联系', '联系', '期待关于游戏、设计与合作的交流。', ['联系方式']],
+  },
+} as const;
+const [label, heading, intro, sectionTitles] = pages[page][locale];
+const workSection = { title: '工作经历', entries: resumeZh.work };
+const educationSection = { title: '教育经历', entries: resumeZh.education };
+const projectSection = { title: '项目经历', entries: resumeZh.projects };
+const skillsSection = { title: '专业技能', paragraphs: resumeZh.skills };
+const contactSection = { title: '联系方式', email: resumeZh.email };
+const resumeSections: Partial<Record<InfoPage, InfoSection[]>> = {
+  about: [{ title: '个人简介', paragraphs: zhHome.profile.about }, educationSection, skillsSection],
+  cv: [workSection, educationSection, projectSection, skillsSection, contactSection],
+  contact: [contactSection],
+};
+const sections: InfoSection[] = (zh ? resumeSections[page] : undefined) ?? sectionTitles.map((title) => ({
+  title,
+  paragraphs: [zh ? '这里将展示相关的内容与经历，期待与你一起完善。' : 'More details will be added here.'],
+}));
+const experienceSections = zh ? [workSection, projectSection] : [
+  { title: 'Work experience', entries: resumeEn.work },
+  { title: 'Project experience', entries: resumeEn.projects },
+];
+---
+
+<Layout locale={locale} page={page} title={`${heading} — ${profile.name}`} description={intro}>
+  <section class="page-hero wrap">
+    <p class="kicker">{label} / {zh ? '作品集' : 'PORTFOLIO'}</p>
+    <h1>{heading}<span>.</span></h1>
+    <p>{intro}</p>
+  </section>
+  {page === 'experience' ? (
+    <div class="experience-timeline wrap">
+      {experienceSections.map((section, index) => (
+        <section class="timeline-section" aria-labelledby={`experience-section-${index}`}>
+          <h2 class="page-label" id={`experience-section-${index}`}>{section.title}</h2>
+          <ol class="experience-list" role="list">
+            {section.entries.map((entry) => (
+              <TimelineEntry variant="experience" locale={locale} period={entry.period}>
+                <article class="experience-entry">
+                  <h3>{entry.title}</h3>
+                  <ResumeEntryDetails entry={entry} />
+                </article>
+              </TimelineEntry>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </div>
+  ) : <section class="page-content wrap">
+    <div class="page-label">{zh ? '探索' : 'EXPLORE'} <span aria-hidden="true">✳</span></div>
+    <div class="page-sections">
+      {sections.map((section) => (
+        <article>
+          <h2>{section.title}</h2>
+          {section.paragraphs?.map((paragraph) => <p>{paragraph}</p>)}
+          {section.entries?.map((entry) => (
+            <div class="resume-entry">
+              <div class="resume-entry-heading">
+                <h3>{entry.title}</h3>
+                <p>{entry.period}</p>
+              </div>
+              <ResumeEntryDetails entry={entry} />
+            </div>
+          ))}
+          {section.email && <p>邮箱 <a class="resume-email" href={`mailto:${section.email}`}>{section.email}</a></p>}
+        </article>
+      ))}
+    </div>
+  </section>}
+  <section class="next wrap">
+    <p class="kicker">{zh ? '继续探索' : 'KEEP EXPLORING'}</p>
+    <h2>{zh ? '继续了解更多。' : 'See more of my work.'}</h2>
+    <a class="button secondary" href={pagePath(locale, 'projects')}>{zh ? '查看项目' : 'View projects'}</a>
+  </section>
+</Layout>
+
+<style>
+  .resume-entry { padding-block: 1rem; }
+  .resume-entry + .resume-entry { border-top: 1px solid #ffffff20; }
+  .resume-entry-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .35rem 1rem; }
+  .resume-entry-heading h3, .resume-entry p { margin: 0; }
+  .resume-entry-heading p { font-size: .85rem; }
+  .resume-email { color: #b9e9da; text-decoration: underline; overflow-wrap: anywhere; }
+  .experience-timeline { padding-block: 5rem 2.5rem; }
+  .timeline-section + .timeline-section { margin-top: 3rem; }
+  .timeline-section h2 { margin: 0 0 1.75rem; text-transform: uppercase; }
+  .experience-list {
+    --timeline-heading-line-height: 1.8rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .experience-entry { padding-bottom: 1.25rem; border-bottom: 1px solid #ffffff20; }
+  .experience-entry h3 { margin: 0; font-size: 1.4rem; line-height: var(--timeline-heading-line-height); }
+
+  @media (max-width: 760px) {
+    .experience-timeline { padding-block: 3rem 1.5rem; }
+    .timeline-section + .timeline-section { margin-top: 2rem; }
+    .experience-list { --timeline-heading-line-height: 1.5rem; }
+    .experience-entry h3 { font-size: 1.15rem; }
+  }
+</style>

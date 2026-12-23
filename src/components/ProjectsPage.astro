@@ -1,0 +1,79 @@
+---
+import ProjectCard from './ProjectCard.astro';
+import TimelineEntry from './TimelineEntry.astro';
+import { profile, projects } from '../data/home';
+import { pagePath, type Locale } from '../data/locale';
+import Layout from '../layouts/Layout.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const zh = locale === 'zh';
+const title = zh ? '项目作品' : 'Projects';
+const intro = zh ? '从想法到体验，记录设计过程中的选择与探索。' : 'From idea to play: the decisions and experiments behind each project.';
+---
+
+<Layout locale={locale} page="projects" title={`${title} — ${profile.name}`} description={intro}>
+  <section class="page-hero wrap" aria-labelledby="projects-title">
+    <p class="kicker">{zh ? '全部项目 / 作品集' : 'ALL PROJECTS / PORTFOLIO'}</p>
+    <h1 id="projects-title">{title}<span>.</span></h1>
+    <p>{intro}</p>
+  </section>
+
+  <section class="project-timeline wrap" aria-label={zh ? '项目时间线' : 'Project timeline'}>
+    <ol class="project-list" role="list">
+      {projects.map((project, index) => (
+        <TimelineEntry
+          variant="project"
+          locale={locale}
+          id={project.id}
+          period={project.period}
+          label={index === 0 ? (zh ? '项目时间线' : 'PROJECT TIMELINE') : undefined}
+        >
+          <div class="timeline-card">
+            <ProjectCard project={project} heading="h2" locale={locale} />
+          </div>
+        </TimelineEntry>
+      ))}
+    </ol>
+  </section>
+
+  <section class="next wrap">
+    <p class="kicker">{zh ? '继续探索' : 'KEEP EXPLORING'}</p>
+    <h2>{zh ? '继续了解更多。' : 'See more of my work.'}</h2>
+    <a class="button secondary" href={`${pagePath(locale)}#work`}>{zh ? '返回首页项目' : 'Back to featured projects'}</a>
+  </section>
+</Layout>
+
+<style>
+  .project-timeline {
+    padding-block: 80px 40px;
+  }
+
+  .project-list {
+    --timeline-start: 5rem;
+    margin: 0;
+    padding: var(--timeline-start) 0 0;
+    list-style: none;
+    --project-aspect: 16 / 9;
+    --accent: #9de1cc;
+    --muted: #a3b5b1;
+  }
+
+  .timeline-card {
+    width: 80%;
+    min-width: 0;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid #ffffff20;
+  }
+
+  @media (max-width: 760px) {
+    .project-timeline { padding-block: 48px 24px; }
+    .project-list { --timeline-start: 0px; }
+
+
+    .timeline-card {
+      width: auto;
+      margin: .5rem 0 0 1.5rem;
+    }
+  }
+</style>

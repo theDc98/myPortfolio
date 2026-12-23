@@ -1,0 +1,14 @@
+---
+import type { ResumeEntry } from '../data/resume-zh';
+
+interface Props { description: ResumeEntry['description'] }
+const { description } = Astro.props;
+const paragraphs = Array.isArray(description) ? description : description ? [description] : [];
+---
+
+{paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+
+<style>
+  p { margin: 0; color: #a3b5b1; line-height: 1.8; }
+  p + p { margin-top: .45rem; }
+</style>

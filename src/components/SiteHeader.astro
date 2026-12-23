@@ -1,0 +1,117 @@
+---
+import { profile } from '../data/home';
+import { locales, pagePath, type Locale, type PageName, type SitePage } from '../data/locale';
+
+interface Props { locale: Locale; page?: SitePage; slug?: string }
+const { locale, page = '', slug } = Astro.props;
+const zh = locale === 'zh';
+const links: { page: PageName; en: string; zh: string }[] = [
+  { page: 'experience', en: 'Experience', zh: '经历' },
+  { page: 'projects', en: 'Projects', zh: '项目' },
+  { page: 'studies', en: 'Game Studies', zh: '游戏研究' },
+  { page: 'about', en: 'About', zh: '关于' },
+  { page: 'cv', en: 'Résumé', zh: '简历' },
+  { page: 'contact', en: 'Contact', zh: '联系' },
+];
+---
+
+<header class="site-header">
+  <div class="header-row">
+    <a class="wordmark" href={page ? pagePath(locale) : '#top'} aria-label={zh ? `${profile.name}，首页` : `${profile.name}, home`}>
+      <strong>{profile.initials}</strong><span aria-hidden="true">/</span>{profile.name}
+    </a>
+    <nav aria-label={zh ? '主导航' : 'Main navigation'}>
+      {links.map((link) => (
+        <a href={pagePath(locale, link.page)} aria-current={page === link.page ? 'page' : undefined} class:list={{ 'contact-link': link.page === 'contact' }}>
+          {link[locale]}{link.page === 'contact' && <span aria-hidden="true"> ↗</span>}
+        </a>
+      ))}
+      <span class="language-links" role="group" aria-label={zh ? '语言' : 'Language'}>
+        {locales.map((language, index) => (
+          <>
+            {index > 0 && <span class="language-divider" aria-hidden="true">/</span>}
+            <a href={pagePath(language, page, slug)} data-language-path={pagePath(language, page, slug)} lang={language === 'zh' ? 'zh-CN' : 'en'} hreflang={language}
+               aria-current={locale === language ? 'true' : undefined}>
+              {language === 'en' ? 'EN' : '中文'}
+            </a>
+          </>
+        ))}
+      </span>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const languageLinks = document.querySelectorAll<HTMLAnchorElement>('[data-language-path]');
+
+  function retainSection() {
+    for (const link of languageLinks) {
+      link.href = link.dataset.languagePath + window.location.hash;
+    }
+  }
+
+  retainSection();
+  window.addEventListener('hashchange', retainSection);
+</script>
+
+<style>
+  .site-header {
+    --nav-accent: #8fe0fc;
+    background: #0b0f14;
+    border-bottom: 1px solid #283645;
+    color: #edf2fc;
+    font-family: Inter, "Segoe UI", sans-serif;
+  }
+
+  .header-row, nav, .wordmark {
+    display: flex;
+    align-items: center;
+  }
+
+  .header-row {
+    width: min(86.7%, 1320px);
+    min-height: 99px;
+    margin-inline: auto;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .wordmark {
+    gap: .65rem;
+    white-space: nowrap;
+    font-size: .8rem;
+    text-transform: uppercase;
+  }
+
+  .wordmark strong { color: var(--nav-accent); font-size: 1.3rem; }
+  nav { gap: clamp(1rem, 2.5vw, 2.25rem); font-size: .875rem; line-height: 1.5; color: #aab8ca; }
+  nav a { white-space: nowrap; }
+  nav .contact-link, nav a:hover, nav a[aria-current] { color: var(--nav-accent); }
+  nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: .35em; }
+  .language-links {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    gap: .45rem;
+    padding-inline-start: .85rem;
+    border-inline-start: 1px solid #283645;
+  }
+  .language-divider { color: #8191a5; }
+  a:focus-visible { outline: 2px solid var(--nav-accent); outline-offset: 5px; }
+
+  @media (max-width: 900px) {
+    .header-row {
+      width: 90%;
+      min-height: auto;
+      padding-block: 1rem .85rem;
+      flex-wrap: wrap;
+      gap: .85rem;
+    }
+
+    nav {
+      width: 100%;
+      flex-wrap: wrap;
+      gap: .65rem 1rem;
+    }
+  }
+</style>

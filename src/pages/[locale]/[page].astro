@@ -1,0 +1,22 @@
+---
+import InfoPage from '../../components/InfoPage.astro';
+import ProjectsPage from '../../components/ProjectsPage.astro';
+import StudiesPage from '../../components/StudiesPage.astro';
+import { locales, pageNames, type Locale, type PageName } from '../../data/locale';
+
+export function getStaticPaths() {
+  return locales.flatMap((locale) => pageNames.map((page) => ({
+    params: { locale, page },
+    props: { locale, page },
+  })));
+}
+
+interface Props { locale: Locale; page: PageName }
+const { locale, page } = Astro.props;
+---
+
+{page === 'projects'
+  ? <ProjectsPage locale={locale} />
+  : page === 'studies'
+    ? <StudiesPage locale={locale} />
+    : <InfoPage locale={locale} page={page} />}

@@ -1,0 +1,217 @@
+---
+import { defaultGameCover, games as gameEntries } from '../data/home';
+import { pagePath, type Locale } from '../data/locale';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const zh = locale === 'zh';
+const games = zh ? gameEntries.map((game) => ({ ...game, ...game.zh })) : gameEntries;
+const defaultGame = Math.max(0, games.findIndex((game) => game.cover === defaultGameCover));
+const selected = games[defaultGame];
+const coverTrack = [...games, ...games, ...games];
+const startingPosition = games.length + defaultGame;
+const firstVisible = -Math.min(2, Math.floor((games.length - 1) / 2));
+const lastVisible = Math.min(2, Math.floor(games.length / 2));
+const gameInfo = (game: typeof selected) => [game.genre, zh ? `${game.year} 年` : String(game.year)].join(' · ');
+---
+
+{selected && <section class="journey shell" id="game-journey" aria-labelledby="journey-title" data-game-journey>
+  <div class="section-bar ruled">
+    <p class="eyebrow">{zh ? '游戏经历' : 'Gaming experience'}</p>
+  </div>
+  <h2 id="journey-title">{zh ? '我玩过的游戏。' : 'Games I’ve played.'}</h2>
+  <p class="journey-intro">{zh ? '记录我探索过的世界、体验过的系统和难忘的片段。' : 'A collection of worlds explored, systems experienced, and memorable moments.'}</p>
+
+  <div class="gallery" role="group" aria-label={zh ? '游戏封面' : 'Game covers'}>
+    <button type="button" class="gallery-arrow" data-step="-1" aria-label={zh ? '上一款游戏' : 'Previous game'} disabled={games.length < 2}>
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        <path d="M10 4 6 8l4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+    <div class="covers">
+      {coverTrack.map((game, position) => {
+        const offset = position - startingPosition;
+        const visible = offset >= firstVisible && offset <= lastVisible;
+        return (
+        <button
+          type="button"
+          class="cover"
+          data-game={position}
+          data-offset={offset}
+          data-visible={visible ? '' : undefined}
+          style={`--cover-position: ${offset}`}
+          aria-label={game.title}
+          aria-hidden={visible ? undefined : 'true'}
+          aria-pressed={position === startingPosition ? 'true' : 'false'}
+          tabindex={position === startingPosition ? 0 : -1}
+        >
+          <img src={`/images/home/${game.cover}`} alt="" loading="lazy" draggable="false" />
+        </button>
+        );
+      })}
+    </div>
+    <button type="button" class="gallery-arrow" data-step="1" aria-label={zh ? '下一款游戏' : 'Next game'} disabled={games.length < 2}>
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        <path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+  </div>
+
+  <div class="gallery-dots" role="group" aria-label={zh ? '选择游戏' : 'Select a game'}>
+    {games.map((game, index) => (
+      <button type="button" data-dot={index} aria-label={game.title} aria-pressed={index === defaultGame ? 'true' : 'false'}></button>
+    ))}
+  </div>
+
+  <div class="game-details" aria-live="polite" aria-atomic="true">
+    <div class="game-spec">
+      <div>
+        <p class="eyebrow">{zh ? '当前游戏' : 'Selected game'}</p>
+        <h3 data-field="title">{selected.title}</h3>
+        <p data-field="genre">{gameInfo(selected)}</p>
+      </div>
+      <dl>
+        <div><dt>{zh ? '平台' : 'Platform'}</dt><dd data-field="platform">{selected.platform}</dd></div>
+        <div><dt>{zh ? '游玩时长' : 'Playtime'}</dt><dd data-field="playtime">{selected.playtime || '—'}</dd></div>
+        <div><dt>{zh ? '成就' : 'Achievements'}</dt><dd data-field="achievements">{selected.achievements || '—'}</dd></div>
+        <div><dt>{zh ? '状态' : 'Status'}</dt><dd data-field="status">{selected.status || '—'}</dd></div>
+      </dl>
+    </div>
+    <div class="game-note">
+      <a class="small-link" href={pagePath(locale, 'studies')}>{zh ? '设计探索' : 'Design explorations'} <span aria-hidden="true">↗</span></a>
+      <p data-field="note">{selected.note}</p>
+    </div>
+  </div>
+  <script type="application/json" data-game-data set:html={JSON.stringify({ games: games.map((game) => ({ ...game, genre: gameInfo(game) })), defaultGame, firstVisible, lastVisible }).replaceAll('<', '\\u003c')} />
+</section>}
+
+<script>
+  import type { games } from '../data/home';
+
+  const carousel = document.querySelector<HTMLElement>('[data-game-journey]');
+  if (carousel) {
+    const source = carousel.querySelector<HTMLScriptElement>('[data-game-data]')!;
+    const data: { games: typeof games; defaultGame: number; firstVisible: number; lastVisible: number } = JSON.parse(source.textContent!);
+    const covers = [...carousel.querySelectorAll<HTMLButtonElement>('[data-game]')];
+    const dots = [...carousel.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    const gallery = carousel.querySelector<HTMLElement>('.gallery')!;
+    const viewport = carousel.querySelector<HTMLElement>('.covers')!;
+    const gameCount = data.games.length;
+    const halfTrack = Math.floor(covers.length / 2);
+    let activePosition = gameCount + data.defaultGame;
+
+    function wrap(index: number, length: number) {
+      return ((index % length) + length) % length;
+    }
+
+    function slideBy(step: number) {
+      if (!step || gameCount < 2) return;
+      activePosition = wrap(activePosition + step, covers.length);
+      const activeGame = activePosition % gameCount;
+      const game = data.games[activeGame];
+
+      covers.forEach((cover, position) => {
+        const offset = wrap(position - activePosition + halfTrack, covers.length) - halfTrack;
+        const recycled = Math.abs(offset - Number(cover.dataset.offset)) > halfTrack;
+        // Only distant, invisible copies cross the track boundary.
+        cover.toggleAttribute('data-recycled', recycled);
+        cover.dataset.offset = String(offset);
+        cover.style.setProperty('--cover-position', String(offset));
+        const visible = offset >= data.firstVisible && offset <= data.lastVisible;
+        cover.toggleAttribute('data-visible', visible);
+        if (!visible) {
+          cover.setAttribute('aria-hidden', 'true');
+        } else {
+          cover.removeAttribute('aria-hidden');
+        }
+        cover.setAttribute('aria-pressed', String(offset === 0));
+        cover.tabIndex = offset === 0 ? 0 : -1;
+      });
+
+      dots.forEach((dot, position) => dot.setAttribute('aria-pressed', String(position === activeGame)));
+
+      const fields = {
+        title: game.title,
+        genre: game.genre,
+        platform: game.platform,
+        playtime: game.playtime || '—',
+        achievements: game.achievements || '—',
+        status: game.status || '—',
+        note: game.note,
+      };
+      for (const [field, value] of Object.entries(fields)) {
+        carousel!.querySelector(`[data-field="${field}"]`)!.textContent = value;
+      }
+    }
+
+    covers.forEach((cover) => {
+      cover.addEventListener('click', () => slideBy(Number(cover.dataset.offset)));
+    });
+    dots.forEach((dot, index) => {
+      dot.addEventListener('click', () => {
+        const half = Math.floor(gameCount / 2);
+        const step = wrap(index - (activePosition % gameCount) + half, gameCount) - half;
+        slideBy(step);
+      });
+    });
+    carousel.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((arrow) => {
+      arrow.addEventListener('click', () => slideBy(Number(arrow.dataset.step)));
+    });
+
+    gallery.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        slideBy(event.key === 'ArrowLeft' ? -1 : 1);
+        covers[activePosition].focus({ preventScroll: true });
+      }
+    });
+
+    let drag: { pointerId: number; startX: number; distance: number } | undefined;
+    let suppressClick = false;
+
+    viewport.addEventListener('pointerdown', (event) => {
+      if (gameCount < 2 || !event.isPrimary || event.button !== 0) return;
+      suppressClick = false;
+      drag = { pointerId: event.pointerId, startX: event.clientX, distance: 0 };
+    });
+
+    viewport.addEventListener('pointermove', (event) => {
+      if (drag?.pointerId !== event.pointerId) return;
+      drag.distance = event.clientX - drag.startX;
+      if (!suppressClick) {
+        if (Math.abs(drag.distance) < 8) return;
+        suppressClick = true;
+        viewport.setPointerCapture(event.pointerId);
+        viewport.setAttribute('data-dragging', '');
+      }
+      const limit = covers[activePosition].offsetWidth * .85;
+      const offset = Math.max(-limit, Math.min(limit, drag.distance));
+      viewport.style.setProperty('--drag-offset', `${offset}px`);
+    });
+
+    function finishDrag(event: PointerEvent) {
+      if (drag?.pointerId !== event.pointerId) return;
+      const distance = drag.distance;
+      drag = undefined;
+      viewport.removeAttribute('data-dragging');
+      viewport.style.removeProperty('--drag-offset');
+      const threshold = Math.min(48, covers[activePosition].offsetWidth * .32);
+      if (event.type === 'pointerup' && Math.abs(distance) >= threshold) {
+        slideBy(distance < 0 ? 1 : -1);
+      }
+    }
+
+    viewport.addEventListener('pointerup', finishDrag);
+    viewport.addEventListener('pointercancel', finishDrag);
+    viewport.addEventListener('lostpointercapture', finishDrag);
+    viewport.addEventListener('pointerleave', (event) => {
+      if (!viewport.hasPointerCapture(event.pointerId)) finishDrag(event);
+    });
+    viewport.addEventListener('click', (event) => {
+      if (suppressClick && event.detail > 0) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }, { capture: true });
+  }
+</script>

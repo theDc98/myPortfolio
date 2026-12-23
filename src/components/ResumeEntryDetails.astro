@@ -1,0 +1,19 @@
+---
+import ResumeDescription from './ResumeDescription.astro';
+import type { ResumeEntry } from '../data/resume-zh';
+
+interface Props { entry: ResumeEntry }
+const { entry } = Astro.props;
+---
+
+{entry.subtitle && <p class="resume-subtitle">{entry.subtitle}</p>}
+<ResumeDescription description={entry.description} />
+{entry.highlights && <ul>{entry.highlights.map((highlight) => <li>{highlight}</li>)}</ul>}
+
+<style>
+  p, ul { color: #a3b5b1; line-height: 1.8; }
+  p { margin: 0; }
+  p.resume-subtitle { margin-block: .45rem; color: #b9e9da; }
+  ul { padding-inline-start: 1.3rem; margin-block: .5rem 0; }
+  li + li { margin-top: .35rem; }
+</style>

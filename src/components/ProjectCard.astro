@@ -1,0 +1,122 @@
+---
+import type { projects } from '../data/home';
+import { localizeLink, type Locale } from '../data/locale';
+
+interface Props {
+  project: (typeof projects)[number];
+  locale: Locale;
+  heading?: 'h2' | 'h3';
+  useProjectLink?: boolean;
+}
+
+const { project, locale, heading: Heading = 'h3', useProjectLink = false } = Astro.props;
+const zh = locale === 'zh';
+const watchUrl = project.youtube && `https://www.youtube.com/watch?v=${project.youtube}`;
+const projectLink = useProjectLink && project.linkHref;
+const linkHref = projectLink ? localizeLink(projectLink, locale) : watchUrl;
+const opensNewTab = !!linkHref && /^https?:\/\//i.test(linkHref);
+const linkLabel = projectLink
+  ? (zh ? `打开 ${project.title}` : `Open ${project.title}`)
+  : (zh ? `在 YouTube 观看 ${project.title}` : `Watch ${project.title} on YouTube`);
+const videoLabel = zh ? `${project.title} 概览视频` : `${project.title} overview video`;
+const description = zh ? project.description : (project.descriptionEn ?? project.description);
+---
+
+<article class="project">
+  <div class="project-visual">
+    {project.video ? (
+      <video
+        controls
+        playsinline
+        preload="none"
+        poster={`/videos/projects/${project.video}.jpg`}
+        aria-label={videoLabel}
+      >
+        <source src={`/videos/projects/${project.video}.mp4`} type="video/mp4" />
+        <a href={`/videos/projects/${project.video}.mp4`}>{zh ? '打开概览视频' : 'Open the overview video'}</a>
+      </video>
+    ) : (
+      <div class="project-embed" data-project-embed>
+        <a class="project-play" href={watchUrl} aria-label={linkLabel}>
+          <span aria-hidden="true">▶</span>
+          <span>{zh ? '在 YouTube 播放' : 'Play on YouTube'}</span>
+        </a>
+        <template>
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${project.youtube}?autoplay=1`}
+            title={videoLabel}
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+          ></iframe>
+        </template>
+      </div>
+    )}
+  </div>
+  <div class="project-heading">
+    <Heading>{project.title}</Heading>
+    {linkHref && (
+      <a
+        class="project-external"
+        href={linkHref}
+        target={opensNewTab ? '_blank' : undefined}
+        rel={opensNewTab ? 'noopener' : undefined}
+        aria-label={opensNewTab ? linkLabel + (zh ? '（在新标签页打开）' : ' (opens in a new tab)') : linkLabel}
+      >↗</a>
+    )}
+  </div>
+  {description && <p class="project-intro" lang={zh || !project.descriptionEn ? 'zh-CN' : 'en'}>{description}</p>}
+</article>
+
+<style>
+  .project-visual {
+    position: relative;
+    aspect-ratio: var(--project-aspect, 2.025);
+    border-radius: 6px;
+    background: #121923;
+  }
+
+  .project-visual video, .project-embed, .project-embed iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: inherit;
+  }
+
+  .project-visual video { object-fit: contain; background: #0b0f14; }
+  .project-embed { display: grid; place-items: center; }
+  .project-play {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .75rem 1rem;
+    border: 1px solid #48687e;
+    border-radius: 4px;
+    color: var(--accent);
+    font-size: .9rem;
+  }
+  .project-play:hover { background: #182838; }
+  .project-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-top: 1.2rem; }
+  .project-heading :is(h2, h3) { margin: 0; font-size: clamp(1.4rem, 2.1vw, 1.7rem); font-weight: 550; }
+  .project-external { color: var(--accent); font-size: 1.5rem; }
+  .project-external:hover { color: #c1efff; }
+  .project-intro { color: var(--muted); margin: .55rem 0 0; font-size: .95rem; line-height: 1.55; }
+</style>
+
+<script>
+  for (const embed of document.querySelectorAll<HTMLElement>('[data-project-embed]')) {
+    const play = embed.querySelector<HTMLAnchorElement>('.project-play');
+    const template = embed.querySelector<HTMLTemplateElement>('template');
+    if (!play || !template) continue;
+
+    play.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const player = template.content.cloneNode(true) as DocumentFragment;
+      const iframe = player.querySelector('iframe');
+      embed.replaceChildren(player);
+      iframe?.focus();
+    });
+  }
+</script>

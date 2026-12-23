@@ -1,0 +1,31 @@
+---
+import SiteHeader from '../components/SiteHeader.astro';
+import { pagePath, type Locale, type PageName } from '../data/locale';
+import '../styles/global.css';
+
+interface Props { locale: Locale; page: PageName; title: string; description: string; slug?: string }
+const { title, description, locale, page, slug } = Astro.props;
+const zh = locale === 'zh';
+---
+
+<!doctype html>
+<html lang={zh ? 'zh-CN' : 'en'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="alternate" hreflang="en" href={pagePath('en', page, slug)} />
+    <link rel="alternate" hreflang="zh" href={pagePath('zh', page, slug)} />
+    <link rel="icon" href="/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <SiteHeader locale={locale} page={page} slug={slug} />
+    <main><slot /></main>
+    <footer>
+      <span>Cheng Ding <i>/</i> {zh ? '作品集' : 'PORTFOLIO'}</span>
+      <span>{zh ? '设计体验，探索可能。' : 'Design experiences. Explore what’s possible.'}</span>
+      <a href={pagePath(locale, 'contact')}>{zh ? '联系我' : 'Contact me'}</a>
+    </footer>
+  </body>
+</html>

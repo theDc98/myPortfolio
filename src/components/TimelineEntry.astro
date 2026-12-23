@@ -1,0 +1,109 @@
+---
+import type { Locale } from '../data/locale';
+
+interface Props {
+  locale: Locale;
+  period?: string;
+  label?: string;
+  id?: string;
+  variant: 'project' | 'experience';
+}
+
+const { locale, period, label, id, variant } = Astro.props;
+---
+
+<li class:list={['timeline-entry', `timeline-entry--${variant}`]} id={id}>
+  <div class="timeline-point">
+    {label && <p class="page-label">{label}</p>}
+    <p class:list={['timeline-date', { pending: !period }]}>
+      {period ?? (locale === 'zh' ? '时间待补充' : 'Dates to be added')}
+    </p>
+  </div>
+  <div class="timeline-content"><slot /></div>
+</li>
+
+<style>
+  .timeline-entry {
+    --node-offset: 0px;
+    --rail-offset: 1.75rem;
+    --entry-gap: clamp(3rem, 6vw, 5.5rem);
+    position: relative;
+    scroll-margin-top: 1.5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: start;
+    column-gap: 3rem;
+  }
+
+  .timeline-entry--experience {
+    --node-offset: calc(var(--timeline-heading-line-height) / 2);
+    --entry-gap: 2.25rem;
+  }
+
+  .timeline-entry:not(:last-child) { padding-bottom: var(--entry-gap); }
+
+  .timeline-entry:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    inset-block: var(--node-offset) calc(-1 * var(--node-offset));
+    inset-inline-start: var(--rail-offset);
+    width: 1px;
+    background: #355451;
+  }
+
+  .timeline-point {
+    position: relative;
+    padding: var(--node-offset) 0 0 calc(var(--rail-offset) + 1.125rem);
+  }
+
+  .timeline-point .page-label {
+    position: absolute;
+    inset: calc(-1 * var(--timeline-start)) auto auto 0;
+    margin: 0;
+  }
+
+  .timeline-date {
+    position: relative;
+    top: -.6em;
+    margin: 0;
+    color: #9de1cc;
+    font-size: .9rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  .timeline-date.pending { color: #a3b5b1; }
+
+  .timeline-point::before {
+    content: "";
+    position: absolute;
+    top: var(--node-offset);
+    left: var(--rail-offset);
+    width: 9px;
+    height: 9px;
+    transform: translate(-50%, -50%);
+    border: 1px solid #9de1cc;
+    border-radius: 50%;
+    background: #0b1115;
+  }
+
+  .timeline-content { min-width: 0; }
+
+  @media (max-width: 760px) {
+    .timeline-entry { --rail-offset: .375rem; }
+
+    .timeline-entry--project {
+      --node-offset: 2.5rem;
+      --entry-gap: 2rem;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .timeline-entry--experience {
+      --entry-gap: 1.5rem;
+      grid-template-columns: minmax(0, clamp(5.75rem, 28vw, 9.5rem)) minmax(0, 1fr);
+      column-gap: .85rem;
+    }
+
+    .timeline-entry--experience .timeline-date { font-size: .8rem; }
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { profile } from '../../../data/home';
+import { locales, pagePath, type Locale } from '../../../data/locale';
+import { studies } from '../../../data/studies';
+import '../../../styles/studies.css';
+
+export function getStaticPaths() {
+  return locales.flatMap((locale) => studies.map((study) => ({
+    params: { locale, slug: study.frontmatter.slug },
+    props: { locale, study },
+  })));
+}
+
+interface Props { locale: Locale; study: (typeof studies)[number] }
+const { locale, study } = Astro.props;
+const zh = locale === 'zh';
+const { title, slug, description, descriptionEn, cover, coverAlt, coverAltEn } = study.frontmatter;
+const { Content } = study;
+const chapters = study.getHeadings().filter((heading) => heading.depth === 2);
+const studiesUrl = pagePath(locale, 'studies');
+---
+
+<Layout locale={locale} page="studies" slug={slug} title={`${title} — ${profile.name}`} description={zh ? description : descriptionEn}>
+  <div class="studies-layout">
+    <article aria-labelledby="study-title">
+      <header class="study-header studies-shell">
+        <a class="study-back study-link" href={studiesUrl}><span aria-hidden="true">←</span> {zh ? '返回游戏研究' : 'Back to Game Studies'}</a>
+        <div>
+          <h1 id="study-title">{title}</h1>
+          {!zh && <p class="study-language">Article in Chinese</p>}
+        </div>
+        <img src={cover} alt={zh ? coverAlt : coverAltEn} width="600" height="338" decoding="async" />
+      </header>
+
+      <div class="study-reading studies-shell">
+        <nav class="study-chapters" aria-label={zh ? '文章目录' : 'Article contents'}>
+          <h2>{zh ? '目录' : 'Contents'}</h2>
+          <ol lang="zh-CN">
+            {chapters.map(({ slug: anchor, text }) => <li><a href={`#${anchor}`}>{text}</a></li>)}
+          </ol>
+        </nav>
+        <div class="study-prose" lang="zh-CN">
+          <Content />
+        </div>
+      </div>
+    </article>
+  </div>
+</Layout>

@@ -1,0 +1,134 @@
+---
+import GameJourney from './GameJourney.astro';
+import ProjectCard from './ProjectCard.astro';
+import ResumeDescription from './ResumeDescription.astro';
+import SiteHeader from './SiteHeader.astro';
+import { education, experience, profile, projects, zhHome } from '../data/home';
+import { pagePath, type Locale } from '../data/locale';
+import '../styles/home.css';
+
+const featuredProjects = projects.filter((project) => project.featured);
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const zh = locale === 'zh';
+const copy = zh ? zhHome : { profile, experience, education };
+---
+
+<!doctype html>
+<html lang={zh ? 'zh-CN' : 'en'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={zh ? '丁成的游戏设计作品集，收录个人项目和游戏设计笔记。' : 'Cheng Ding’s game design portfolio, featuring projects and notes on play.'} />
+    <link rel="alternate" hreflang="en" href={pagePath('en')} />
+    <link rel="alternate" hreflang="zh" href={pagePath('zh')} />
+    <link rel="icon" href="/favicon.svg" />
+    <title>{profile.name} — {zh ? '游戏设计作品集' : 'Game Design Portfolio'}</title>
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main">{zh ? '跳到正文' : 'Skip to content'}</a>
+    <SiteHeader locale={locale} />
+
+    <main id="main">
+      <section class="masthead shell" aria-labelledby="headline">
+        <p class="eyebrow">{copy.profile.role}</p>
+        <h1 id="headline">{copy.profile.headline[0]}<br />{copy.profile.headline[1]}</h1>
+        <div class="masthead-row">
+          <p>{copy.profile.intro}</p>
+          <div class="actions">
+            <a class="cta cta-primary" href="#work">{zh ? '查看我的作品' : 'Explore my work'} <span aria-hidden="true">↓</span></a>
+            <a class="cta" href={pagePath(locale, 'cv')}>{zh ? '查看简历' : 'View résumé'} <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <p class="process">{zh ? '设计 · 原型 · 试玩 · 迭代' : 'Design · Prototype · Playtest · Iterate'}</p>
+      </section>
+
+      <section class="work shell" id="work" aria-labelledby="work-title">
+        <div class="section-bar">
+          <h2 id="work-title">{zh ? '项目作品' : 'Projects'}</h2>
+        </div>
+        <div class="project-grid">
+          {featuredProjects.map((project) => <ProjectCard project={project} locale={locale} useProjectLink />)}
+        </div>
+        <a class="small-link all-projects" href={pagePath(locale, 'projects')}>{zh ? '全部项目' : 'All projects'} <span aria-hidden="true">↗</span></a>
+      </section>
+
+      <section class="about" id="about" aria-labelledby="about-title">
+        <div class="shell split about-grid">
+          <div>
+            <p class="eyebrow">{zh ? '关于我' : 'About me'}</p>
+            <h2 id="about-title">{zh ? '把好奇心' : 'Curiosity,'}<br />{zh ? '变成可以玩的体验。' : 'made playable.'}</h2>
+          </div>
+          <div class="about-copy">
+            <h3>{copy.profile.aboutTitle}</h3>
+            {copy.profile.about.map((paragraph) => <p>{paragraph}</p>)}
+            <a class="small-link" href={pagePath(locale, 'about')}>{zh ? '了解更多' : 'More about me'} <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="experience shell" id="experience" aria-labelledby="experience-title">
+        <div class="section-bar ruled">
+          <h2 class="eyebrow" id="experience-title">{zh ? '工作经历' : 'Work experience'}</h2>
+          {!zh && <p class="meta">Sample background</p>}
+        </div>
+        {copy.experience.map((entry) => (
+          <article class="split experience-row">
+            <p class="meta">{entry.period}</p>
+            <div>
+              <h3>{entry.title}</h3>
+              {entry.subtitle && <p class="entry-subtitle">{entry.subtitle}</p>}
+              <ResumeDescription description={entry.description} />
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section class="education shell" aria-labelledby="education-title">
+        <div class="section-bar ruled">
+          <h2 class="eyebrow" id="education-title">{zh ? '教育经历' : 'Education'}</h2>
+          {!zh && <p class="meta">Sample background</p>}
+        </div>
+        {copy.education.map((entry) => (
+          <article class="split education-row">
+            {entry.period && <p class="meta">{entry.period}</p>}
+            <div>
+              <h3>{entry.title}</h3>
+              {entry.subtitle && <p class="entry-subtitle">{entry.subtitle}</p>}
+              <ResumeDescription description={entry.description} />
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <GameJourney locale={locale} />
+
+      <div class="more-experience shell">
+        <a class="small-link" href={pagePath(locale, 'experience')}>{zh ? '更多经历' : 'More experience'} <span aria-hidden="true">↗</span></a>
+      </div>
+
+      <section class="contact" id="contact" aria-labelledby="contact-title">
+        <div class="shell contact-grid">
+          <div>
+            <p class="eyebrow">{zh ? '有项目或合作机会？' : 'Have a project or an opportunity?'}</p>
+            <h2 id="contact-title">{zh ? '一起做点' : 'Let’s make something'}<br />{zh ? '值得玩的东西。' : 'worth playing.'}</h2>
+          </div>
+          <div class="contact-links">
+            <a class="contact-main" href={profile.email ? `mailto:${profile.email}` : pagePath(locale, 'contact')}>
+              {profile.email || (zh ? '联系我' : 'Get in touch')} <span aria-hidden="true">↗</span>
+            </a>
+            <div>
+              <a href={pagePath(locale, 'cv')}>{zh ? '简历' : 'Résumé'} <span aria-hidden="true">↗</span></a>
+              <a href={pagePath(locale, 'studies')}>{zh ? '游戏研究' : 'Game studies'} <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer shell">
+      <span>© {new Date().getFullYear()} {profile.name}</span>
+      <a href="#top">{zh ? '返回顶部' : 'Back to top'} <span aria-hidden="true">↑</span></a>
+    </footer>
+  </body>
+</html>
