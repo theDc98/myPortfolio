@@ -5,7 +5,7 @@ import ResumeDescription from './ResumeDescription.astro';
 import SiteHeader from './SiteHeader.astro';
 import { education, experience, profile, projects, zhHome } from '../data/home';
 import { pagePath, withBase, type Locale } from '../data/locale';
-import '../styles/home.css';
+import homeStyles from '../styles/home.css?inline';
 
 const featuredProjects = projects.filter((project) => project.featured);
 interface Props { locale: Locale }
@@ -24,6 +24,7 @@ const copy = zh ? zhHome : { profile, experience, education };
     <link rel="alternate" hreflang="zh" href={pagePath('zh')} />
     <link rel="icon" href={withBase('/favicon.svg')} />
     <title>{profile.name} — {zh ? '游戏设计作品集' : 'Game Design Portfolio'}</title>
+    <style is:inline set:html={homeStyles}></style>
   </head>
   <body id="top">
     <a class="skip-link" href="#main">{zh ? '跳到正文' : 'Skip to content'}</a>
