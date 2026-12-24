@@ -115,7 +115,7 @@ p { line-height: 1.55; }
   width: clamp(5.3rem, 16vw, 11.75rem);
   aspect-ratio: 7 / 10;
   padding: 0;
-  border: 1px solid #36515e;
+  border: 0;
   border-radius: 6px;
   background: #111b23;
   overflow: hidden;
@@ -131,8 +131,6 @@ p { line-height: 1.55; }
   --scale: 1;
   --opacity: 1;
   --layer: 4;
-  border-color: var(--accent);
-  box-shadow: 0 0 1rem #63d7ff55;
 }
 .cover[data-offset="-1"] { --offset: -85%; --scale: .86; --opacity: .76; --layer: 3; }
 .cover[data-offset="1"] { --offset: 85%; --scale: .86; --opacity: .76; --layer: 3; }
