@@ -1,6 +1,6 @@
 ---
 import SiteHeader from '../components/SiteHeader.astro';
-import { pagePath, type Locale, type PageName } from '../data/locale';
+import { pagePath, withBase, type Locale, type PageName } from '../data/locale';
 import '../styles/global.css';
 
 interface Props { locale: Locale; page: PageName; title: string; description: string; slug?: string }
@@ -16,7 +16,7 @@ const zh = locale === 'zh';
     <meta name="description" content={description} />
     <link rel="alternate" hreflang="en" href={pagePath('en', page, slug)} />
     <link rel="alternate" hreflang="zh" href={pagePath('zh', page, slug)} />
-    <link rel="icon" href="/favicon.svg" />
+    <link rel="icon" href={withBase('/favicon.svg')} />
     <title>{title}</title>
   </head>
   <body>

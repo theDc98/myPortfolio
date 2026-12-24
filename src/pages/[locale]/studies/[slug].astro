@@ -1,7 +1,7 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
 import { profile } from '../../../data/home';
-import { locales, pagePath, type Locale } from '../../../data/locale';
+import { locales, pagePath, withBase, type Locale } from '../../../data/locale';
 import { studies } from '../../../data/studies';
 import '../../../styles/studies.css';
 
@@ -16,7 +16,10 @@ interface Props { locale: Locale; study: (typeof studies)[number] }
 const { locale, study } = Astro.props;
 const zh = locale === 'zh';
 const { title, slug, description, descriptionEn, cover, coverAlt, coverAltEn } = study.frontmatter;
-const { Content } = study;
+const content = (await study.compiledContent()).replace(
+  /(<(?:img|a)\b[^>]*?\s(?:src|href)=["'])(\/(?!\/)[^"']*)/g,
+  (_, attribute, href) => attribute + withBase(href),
+);
 const chapters = study.getHeadings().filter((heading) => heading.depth === 2);
 const studiesUrl = pagePath(locale, 'studies');
 ---
@@ -30,7 +33,7 @@ const studiesUrl = pagePath(locale, 'studies');
           <h1 id="study-title">{title}</h1>
           {!zh && <p class="study-language">Article in Chinese</p>}
         </div>
-        <img src={cover} alt={zh ? coverAlt : coverAltEn} width="600" height="338" decoding="async" />
+        <img src={withBase(cover)} alt={zh ? coverAlt : coverAltEn} width="600" height="338" decoding="async" />
       </header>
 
       <div class="study-reading studies-shell">
@@ -41,7 +44,7 @@ const studiesUrl = pagePath(locale, 'studies');
           </ol>
         </nav>
         <div class="study-prose" lang="zh-CN">
-          <Content />
+          <Fragment set:html={content} />
         </div>
       </div>
     </article>

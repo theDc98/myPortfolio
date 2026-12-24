@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { profile } from '../data/home';
-import { pagePath, type Locale } from '../data/locale';
+import { pagePath, withBase, type Locale } from '../data/locale';
 import { studies } from '../data/studies';
 import '../styles/studies.css';
 
@@ -23,7 +23,7 @@ const intro = zh ? '玩、观察、拆解，然后提出新的问题。' : 'Play
       {studies.map(({ frontmatter: study }) => (
         <article class="study-card">
           <a class="study-card-link" href={pagePath(locale, 'studies', study.slug)} aria-labelledby={`study-card-${study.slug}`}>
-            <img class="study-card-cover" src={study.cover} alt="" width="600" height="338" loading="lazy" decoding="async" />
+            <img class="study-card-cover" src={withBase(study.cover)} alt="" width="600" height="338" loading="lazy" decoding="async" />
             <div class="study-card-caption">
               <h2 id={`study-card-${study.slug}`}>{study.title}</h2>
               {study.year && <time datetime={String(study.year)}>{study.year}</time>}

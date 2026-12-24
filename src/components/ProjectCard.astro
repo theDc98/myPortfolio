@@ -1,6 +1,6 @@
 ---
 import type { projects } from '../data/home';
-import { localizeLink, type Locale } from '../data/locale';
+import { localizeLink, withBase, type Locale } from '../data/locale';
 
 interface Props {
   project: (typeof projects)[number];
@@ -29,11 +29,11 @@ const description = zh ? project.description : (project.descriptionEn ?? project
         controls
         playsinline
         preload="none"
-        poster={`/videos/projects/${project.video}.jpg`}
+        poster={withBase(`/videos/projects/${project.video}.jpg`)}
         aria-label={videoLabel}
       >
-        <source src={`/videos/projects/${project.video}.mp4`} type="video/mp4" />
-        <a href={`/videos/projects/${project.video}.mp4`}>{zh ? '打开概览视频' : 'Open the overview video'}</a>
+        <source src={withBase(`/videos/projects/${project.video}.mp4`)} type="video/mp4" />
+        <a href={withBase(`/videos/projects/${project.video}.mp4`)}>{zh ? '打开概览视频' : 'Open the overview video'}</a>
       </video>
     ) : (
       <div class="project-embed" data-project-embed>

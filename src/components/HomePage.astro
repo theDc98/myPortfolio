@@ -4,7 +4,7 @@ import ProjectCard from './ProjectCard.astro';
 import ResumeDescription from './ResumeDescription.astro';
 import SiteHeader from './SiteHeader.astro';
 import { education, experience, profile, projects, zhHome } from '../data/home';
-import { pagePath, type Locale } from '../data/locale';
+import { pagePath, withBase, type Locale } from '../data/locale';
 import '../styles/home.css';
 
 const featuredProjects = projects.filter((project) => project.featured);
@@ -22,7 +22,7 @@ const copy = zh ? zhHome : { profile, experience, education };
     <meta name="description" content={zh ? '丁成的游戏设计作品集，收录个人项目和游戏设计笔记。' : 'Cheng Ding’s game design portfolio, featuring projects and notes on play.'} />
     <link rel="alternate" hreflang="en" href={pagePath('en')} />
     <link rel="alternate" hreflang="zh" href={pagePath('zh')} />
-    <link rel="icon" href="/favicon.svg" />
+    <link rel="icon" href={withBase('/favicon.svg')} />
     <title>{profile.name} — {zh ? '游戏设计作品集' : 'Game Design Portfolio'}</title>
   </head>
   <body id="top">

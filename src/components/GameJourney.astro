@@ -1,6 +1,6 @@
 ---
 import { defaultGameCover, games as gameEntries } from '../data/home';
-import { pagePath, type Locale } from '../data/locale';
+import { pagePath, withBase, type Locale } from '../data/locale';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
@@ -45,7 +45,7 @@ const gameInfo = (game: typeof selected) => [game.genre, zh ? `${game.year} 年`
           aria-pressed={position === startingPosition ? 'true' : 'false'}
           tabindex={position === startingPosition ? 0 : -1}
         >
-          <img src={`/images/home/${game.cover}`} alt="" loading="lazy" draggable="false" />
+          <img src={withBase(`/images/home/${game.cover}`)} alt="" loading="lazy" draggable="false" />
         </button>
         );
       })}
